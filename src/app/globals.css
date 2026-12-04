@@ -3,11 +3,16 @@
 :root {
     --background: #ffffff;
     --foreground: #171717;
-    --primary: #6d3b9c;
-    --primary-hover: #5a2f82;
+    /* Defaults match the default theme (Sticky Notes); ThemeApplier overrides them per theme. */
+    --primary: #ff7eb9;
+    --primary-hover: #d96b9d;
+    --primary-text: #000000;
     --secondary: #52a800;
     --remove: #212e42;
-    --panel: #f28c18;
+    --panel: #fff740;
+    --panel-text: #000000;
+    --logo-1: #ff7eb9;
+    --logo-2: #7afcff;
     --removeNote: #ff5f57;
     --minimize: #febc2c;
     --moveLeftSide: #2c8afe;

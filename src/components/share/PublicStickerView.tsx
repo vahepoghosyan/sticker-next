@@ -27,11 +27,11 @@ function PublicStickerView({ title, content }: { title: string; content: string 
     return (
         <div className="mx-auto w-full max-w-lg overflow-hidden rounded-lg shadow-[0_0_12px_#301e42]">
             <div className="bg-(--primary) px-4 py-3">
-                <h1 className="truncate font-sans text-lg font-bold text-white">
+                <h1 className="truncate font-sans text-lg font-bold text-(--primary-text)">
                     {title || "Untitled"}
                 </h1>
             </div>
-            <div className="min-h-[200px] border-2 border-t-0 border-[rgba(70,74,84,0.34)] bg-[#1b1d1d82] p-5 backdrop-blur-[10px]">
+            <div className="min-h-[200px] border-2 border-t-0 border-[rgba(70,74,84,0.34)] bg-[#1b1d1d82] p-5 text-white backdrop-blur-[10px]">
                 <EditorContent editor={editor} />
             </div>
         </div>

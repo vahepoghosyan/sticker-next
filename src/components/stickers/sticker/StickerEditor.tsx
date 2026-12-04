@@ -38,7 +38,7 @@ function StickerEditor({
     }, [editor, content]);
 
     return (
-        <div className="flex h-[calc(100%-34px)] flex-col border-2 border-t-0 border-[rgba(70,74,84,0.34)] bg-[#1b1d1d82] backdrop-blur-[10px]">
+        <div className="flex h-[calc(100%-34px)] flex-col border-2 border-t-0 border-[rgba(70,74,84,0.34)] bg-[#1b1d1d82] text-white backdrop-blur-[10px]">
             <div className="flex items-center gap-1 border-b border-[rgba(70,74,84,0.34)] px-2 py-1">
                 <button
                     type="button"
