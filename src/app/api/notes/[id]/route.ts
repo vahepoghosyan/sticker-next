@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { broadcastRemove, broadcastUpdate } from "@/server/realtime";
 import { and, eq } from "drizzle-orm";
 import type { NextRequest } from "next/server";
+import { isValidColorIndex } from "@/features/theme/themes";
 
 export async function PATCH(
     request: NextRequest,
@@ -22,7 +23,7 @@ export async function PATCH(
 
     if (typeof body.title === "string") updates.title = body.title;
     if (typeof body.content === "string") updates.content = body.content;
-    if (typeof body.color === "string") updates.color = body.color;
+    if (isValidColorIndex(body.colorIndex)) updates.colorIndex = body.colorIndex;
     if (typeof body.positionX === "number") updates.positionX = body.positionX;
     if (typeof body.positionY === "number") updates.positionY = body.positionY;
     if (typeof body.zIndex === "number") updates.zIndex = body.zIndex;

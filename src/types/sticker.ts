@@ -2,7 +2,8 @@ export type Note = {
     id: string;
     title: string;
     content: string;
-    color: string;
+    /** Slot 0-4 in the active theme's palette. */
+    colorIndex: number;
     isMinimized: string;
     isInSideMenu: string;
     isShared: string;
@@ -15,7 +16,8 @@ export type Sticker = {
     id: string;
     title: string;
     content: string;
-    color: string;
+    /** Slot 0-4 in the active theme's palette. */
+    colorIndex: number;
     isMinimized: string;
     isInSideMenu: string;
     isShared: string;

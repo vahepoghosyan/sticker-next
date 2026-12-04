@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import Button from "@/components/ui/Button";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import RefreshButton from "@/components/layout/RefreshButton";
 import SideMenuToggle from "@/components/layout/SideMenuToggle";
+import ThemeSelector from "@/components/layout/ThemeSelector";
+import Logo from "@/components/layout/Logo";
 import { auth, signOut } from "@/lib/auth";
 
 export default async function Navbar() {
@@ -17,15 +18,9 @@ export default async function Navbar() {
                     {/* Logo */}
                     <Link
                         href="/"
-                        className="flex items-center gap-2 text-lg font-semibold tracking-tight text-white"
+                        className="flex items-center gap-2 text-lg font-semibold tracking-tight text-(--panel-text)"
                     >
-                        <Image
-                            src="/favicon.svg"
-                            alt="Sticker logo"
-                            width={24}
-                            height={24}
-                            style={{ width: "auto" }}
-                        />
+                        <Logo size={24} />
                         Sticker
                     </Link>
                 </div>
@@ -33,6 +28,7 @@ export default async function Navbar() {
                 <nav className="flex items-center gap-4 text-sm text-neutral-600">
                     {session?.user ? (
                         <>
+                            <ThemeSelector />
                             <RefreshButton />
                             <form
                                 action={async () => {

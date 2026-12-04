@@ -4,6 +4,8 @@ import { useDraggable } from "@dnd-kit/react";
 import { type StickerProps } from "@/types/sticker";
 import { useState, useRef, useEffect, useCallback } from "react";
 import StickerEditor from "./StickerEditor";
+import { getTextColor } from "@/lib/utils";
+import { useStickerColor } from "@/features/theme/store";
 
 function Sticker({
     id,
@@ -12,6 +14,7 @@ function Sticker({
     zIndex,
     title,
     content,
+    colorIndex,
     layout,
     onActivate,
     onUpdate,
@@ -24,6 +27,8 @@ function Sticker({
     scrollRef,
 }: StickerProps) {
     const isBoard = layout === "board";
+    const color = useStickerColor(colorIndex);
+    const headerTextColor = getTextColor(color);
     const [isTitleEditEnabled, setIsTitleEditEnabled] = useState<boolean>(false);
     const [isMinimizing, setIsMinimizing] = useState(false);
     const [isMovingSideMenu, setIsMovingSideMenu] = useState(false);
@@ -87,13 +92,19 @@ function Sticker({
     return (
         <div
             ref={isBoard ? ref : scrollRef}
-            className={`${isBoard ? "absolute z-1 h-100 w-100" : "relative w-full h-64"} overflow-hidden shadow-[0_0_12px_#301e42] transition-[opacity,scale,translate] duration-300 ${isMinimizing || isMovingSideMenu || isAppearing ? "scale-75 opacity-0 translate-y-10" : ""}`}
-            style={isBoard ? { left: positionX, top: positionY, zIndex } : undefined}
+            className={`${isBoard ? "absolute z-1 h-100 w-100" : "relative w-full h-64"} overflow-hidden shadow-[0_0_12px_var(--sticker-color)] transition-[opacity,scale,translate] duration-300 ${isMinimizing || isMovingSideMenu || isAppearing ? "scale-75 opacity-0 translate-y-10" : ""}`}
+            style={
+                {
+                    "--sticker-color": color,
+                    ...(isBoard ? { left: positionX, top: positionY, zIndex } : {}),
+                } as React.CSSProperties
+            }
             onPointerDown={isBoard ? onActivate(id) : undefined}
         >
             <div
-                className="relative flex items-center bg-(--primary) px-2.5 py-1.25"
+                className="relative flex items-center px-2.5 py-1.25"
                 ref={titleWrapperRef}
+                style={{ backgroundColor: color, color: headerTextColor }}
             >
                 <div
                     className="panel-buttons relative z-10 flex items-center font-size-0"
@@ -127,14 +138,14 @@ function Sticker({
                         ref={titleRef}
                         value={title}
                         disabled={!isTitleEditEnabled}
-                        className="bg-transparent w-full px-2 font-sans text-[16px] font-bold text-white outline-none disabled:pointer-events-none"
+                        className="bg-transparent w-full px-2 font-sans text-[16px] font-bold outline-none disabled:pointer-events-none"
                         onChange={onUpdate(id, "title")}
                     />
                 </div>
                 <button
                     type="button"
                     className={`relative z-10 h-[24px] w-[24px] flex cursor-pointer justify-center items-center ${
-                        isShared === "true" ? "text-(--secondary)" : "text-white"
+                        isShared === "true" ? "text-(--secondary)" : ""
                     }`}
                     aria-label={isShared === "true" ? "Unshare sticker" : "Share sticker"}
                     title={isShared === "true" ? "Shared - click to stop sharing" : "Share this sticker"}
@@ -153,7 +164,7 @@ function Sticker({
                 </button>
                 <button
                     type="button"
-                    className="relative z-10 h-[24px] w-[24px] flex cursor-pointer justify-center items-center text-white"
+                    className="relative z-10 h-[24px] w-[24px] flex cursor-pointer justify-center items-center"
                     aria-label="Edit sticker"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={toggleEditingTitle}

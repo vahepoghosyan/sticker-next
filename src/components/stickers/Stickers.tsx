@@ -216,6 +216,33 @@ function Stickers() {
         [removeSticker]
     );
 
+    // ⌘W / Ctrl+W (installed app window only - a browser tab always closes
+    // itself on those) and Alt+W (works everywhere) delete the sticker on
+    // top of the board, i.e. the one last clicked or created.
+    useEffect(() => {
+        if (isMobile) return;
+
+        function handleKeyDown(e: KeyboardEvent) {
+            const isCloseShortcut =
+                e.code === "KeyW" && !e.shiftKey && ((e.metaKey || e.ctrlKey) !== e.altKey);
+            if (!isCloseShortcut) return;
+
+            let top: { id: string; zIndex: number } | undefined;
+            for (const sticker of Object.values(stickers)) {
+                if (sticker.isMinimized === "true" || sticker.isInSideMenu === "true") continue;
+                if (!top || sticker.zIndex > top.zIndex) top = sticker;
+            }
+            // No sticker open: let ⌘W do its usual thing.
+            if (!top) return;
+
+            e.preventDefault();
+            removeSticker(top.id);
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [isMobile, stickers, removeSticker]);
+
     const handleUpdate = useCallback(
         (id: string, field: "title") => (e: React.ChangeEvent<HTMLInputElement>) => {
             updateSticker(id, { [field]: e.target.value });
@@ -272,8 +299,10 @@ function Stickers() {
     );
 
     const handleAdd = useCallback(() => {
-        const x = 16;
-        const y = 73;
+        // Drop the new sticker at a random spot that keeps it fully on screen.
+        const bounds = getMaxPosition();
+        const x = Math.round(MIN_STICKER_X + Math.random() * (bounds.maxX - MIN_STICKER_X));
+        const y = Math.round(MIN_STICKER_Y + Math.random() * (bounds.maxY - MIN_STICKER_Y));
         const highestZIndex = Math.max(0, ...Object.values(stickers).map((item) => item.zIndex));
 
         const id = addSticker({
@@ -387,7 +416,7 @@ function Stickers() {
                             zIndex={sticker.zIndex}
                             title={sticker.title}
                             content={sticker.content}
-                            color={sticker.color}
+                            colorIndex={sticker.colorIndex}
                             isMinimized={sticker.isMinimized}
                             isInSideMenu={sticker.isInSideMenu}
                             isShared={sticker.isShared}
@@ -419,7 +448,7 @@ function Stickers() {
                                 zIndex={sticker.zIndex}
                                 title={sticker.title}
                                 content={sticker.content}
-                                color={sticker.color}
+                                colorIndex={sticker.colorIndex}
                                 isMinimized={sticker.isMinimized}
                                 isInSideMenu={sticker.isInSideMenu}
                                 isShared={sticker.isShared}
@@ -445,7 +474,7 @@ function Stickers() {
                 onChange={handleImportFile}
             />
             <button
-                className={`${isMobile ? "fixed" : "absolute"} z-100 bottom-[74px] right-4 w-[50px] h-[50px] cursor-pointer hover:opacity-90 bg-(--primary) rounded-full flex items-center justify-center`}
+                className={`${isMobile ? "fixed" : "absolute"} z-100 bottom-[74px] right-4 w-[50px] h-[50px] cursor-pointer hover:opacity-90 bg-(--primary) text-(--primary-text) rounded-full flex items-center justify-center`}
                 onClick={handleImportClick}
                 aria-label="Import notes from JSON"
                 title="Import notes from JSON"
@@ -462,7 +491,7 @@ function Stickers() {
                 </svg>
             </button>
             <button
-                className={`${isMobile ? "fixed" : "absolute"} z-100 bottom-4 right-4 w-[50px] h-[50px] cursor-pointer hover:opacity-90 bg-(--primary) rounded-full flex items-center justify-center`}
+                className={`${isMobile ? "fixed" : "absolute"} z-100 bottom-4 right-4 w-[50px] h-[50px] cursor-pointer hover:opacity-90 bg-(--primary) text-(--primary-text) rounded-full flex items-center justify-center`}
                 onClick={handleAdd}
                 aria-label="Add sticker"
                 title="Add sticker"
