@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DEFAULT_THEME_ID, getTheme } from "@/features/theme/themes";
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
@@ -9,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
         start_url: "/",
         display: "standalone",
         background_color: "#ffffff",
-        theme_color: "#6d3b9c",
+        theme_color: getTheme(DEFAULT_THEME_ID).ui.themeColor,
         icons: [
             {
                 src: "/favicon.svg",

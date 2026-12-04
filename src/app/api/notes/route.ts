@@ -3,6 +3,7 @@ import { notes } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { broadcastCreate } from "@/server/realtime";
 import { eq } from "drizzle-orm";
+import { colorIndexFromHex, isValidColorIndex, randomColorIndex } from "@/features/theme/themes";
 
 export async function GET() {
     const session = await auth();
@@ -36,7 +37,12 @@ export async function POST(request: Request) {
                 userIdn: session.user.id,
                 title: body.title ?? "New Sticker",
                 content: body.content ?? "",
-                color: body.color ?? "#ffffff",
+                // Older clients (or offline creates queued before the update) still send a hex `color`.
+                colorIndex: isValidColorIndex(body.colorIndex)
+                    ? body.colorIndex
+                    : typeof body.color === "string"
+                      ? colorIndexFromHex(body.color)
+                      : randomColorIndex(),
                 positionX: body.positionX ?? 0,
                 positionY: body.positionY ?? 0,
                 zIndex: body.zIndex ?? 0,
@@ -55,7 +61,7 @@ export async function POST(request: Request) {
                 id: note.id,
                 title: note.title,
                 content: note.content,
-                color: note.color,
+                colorIndex: note.colorIndex,
                 isMinimized: note.isMinimized,
                 isInSideMenu: note.isInSideMenu,
                 isShared: note.isShared,

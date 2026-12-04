@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import Navigation from "@/components/layout/Navbar";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import SideMenu from "@/components/sidemenu/SideMenu";
+import ThemeApplier, { themeInitScript } from "@/components/theme/ThemeApplier";
+import { DEFAULT_THEME_ID, getTheme } from "@/features/theme/themes";
 import ToastContainer from "@/components/toast/ToastContainer";
 import "./globals.css";
 
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#6d3b9c",
+    themeColor: getTheme(DEFAULT_THEME_ID).ui.themeColor,
 };
 
 export default function RootLayout({
@@ -35,8 +37,10 @@ export default function RootLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en" className={`${inter.variable} h-full antialiased`}>
+        <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
             <body className="min-h-full flex flex-col">
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+                <ThemeApplier />
                 <ServiceWorkerRegister />
                 <Navigation />
                 <SideMenu />

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { type Note } from "@/types/sticker";
+import { colorIndexFromHex, isValidColorIndex, randomColorIndex } from "@/features/theme/themes";
 import {
     getAllStickers,
     getQueue,
@@ -9,6 +10,36 @@ import {
 } from "./offline-db";
 import { queueCreate, queueUpdate, queueDelete, flushQueue, hasPendingSync } from "./sync";
 import { initRealtimeSync } from "@/features/realtime/client";
+
+/**
+ * Stickers cached in IndexedDB before color indexes existed still carry a hex
+ * `color`; convert them so they follow the theme like everything else.
+ */
+function normalizeNote(note: Note & { color?: unknown }): Note {
+    if (isValidColorIndex(note.colorIndex)) return note;
+    const { color, ...rest } = note;
+    return { ...rest, colorIndex: colorIndexFromHex(color) };
+}
+
+const LAST_COLOR_KEY = "sticker-last-color-index";
+
+/** Picks a color for a new sticker that differs from the previous new sticker's. */
+function nextColorIndex(): number {
+    let previous: number | undefined;
+    try {
+        const stored = Number(localStorage.getItem(LAST_COLOR_KEY));
+        if (isValidColorIndex(stored)) previous = stored;
+    } catch {
+        // storage unavailable: fall back to a plain random pick
+    }
+    const next = randomColorIndex(previous);
+    try {
+        localStorage.setItem(LAST_COLOR_KEY, String(next));
+    } catch {
+        // ignore
+    }
+    return next;
+}
 
 const flushDebounceTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 let realtimeInitialized = false;
@@ -71,7 +102,7 @@ export const useStickerStore = create<StickerStore>((set, get) => ({
         const local = await getAllStickers();
         if (local.length > 0) {
             set({
-                stickers: Object.fromEntries(local.map((note) => [note.id, note])),
+                stickers: Object.fromEntries(local.map((note) => [note.id, normalizeNote(note)])),
                 isLoading: false,
             });
         }
@@ -120,7 +151,7 @@ export const useStickerStore = create<StickerStore>((set, get) => ({
         const note: Note = {
             ...sticker,
             id,
-            color: "#ffffff",
+            colorIndex: nextColorIndex(),
             isMinimized: "false",
             isInSideMenu: "false",
             isShared: "false",
