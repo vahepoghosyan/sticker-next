@@ -30,6 +30,12 @@ jobs:
       - name: Load environment
         run: cp ~/deploy-secrets/sticker-next.env .env
 
+      # Must run before drizzle-kit push: it backfills notes.color_index from the
+      # old notes.color and drops that column itself, so push never deletes
+      # sticker colors. A second run changes nothing, so it can stay here.
+      - name: Migrate sticker colors
+        run: pnpm db:migrate-color-index
+
       - name: Apply database schema
         run: |
           set -a
