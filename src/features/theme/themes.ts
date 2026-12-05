@@ -45,7 +45,11 @@ function darken(hex: string, amount: number): string {
     return (
         "#" +
         hexToRgb(hex)
-            .map((c) => Math.round(c * (1 - amount)).toString(16).padStart(2, "0"))
+            .map((c) =>
+                Math.round(c * (1 - amount))
+                    .toString(16)
+                    .padStart(2, "0")
+            )
             .join("")
     );
 }
@@ -77,13 +81,44 @@ function defineTheme(
 }
 
 export const themes: Theme[] = [
-    defineTheme("sweet-light", "Sweet Light", ["#89865b", "#97bdc4", "#f8fad1", "#f298b6", "#833ea1"]),
-    defineTheme("sticky-bridges", "Sticky Bridges", ["#96b7a5", "#5d727b", "#404757", "#32314c", "#1f1934"], {
-        // Always light, even in system dark mode: a pale tint of the palette's sage.
-        background: "#eef3f0",
-        foreground: "#1f1934",
-    }),
-    defineTheme("sticky-notes", "Sticky Notes", ["#ff7eb9", "#ff65a3", "#7afcff", "#feff9c", "#fff740"]),
+    defineTheme("sweet-light", "Sweet Light", [
+        "#89865b",
+        "#97bdc4",
+        "#f8fad1",
+        "#f298b6",
+        "#833ea1",
+    ]),
+    defineTheme(
+        "sticky-bridges",
+        "Sticky Bridges",
+        ["#96b7a5", "#5d727b", "#404757", "#32314c", "#1f1934"],
+        {
+            // Always light, even in system dark mode: a pale tint of the palette's sage.
+            background: "#eef3f0",
+            foreground: "#1f1934",
+        }
+    ),
+    defineTheme("sticky-notes", "Sticky Notes", [
+        "#ff7eb9",
+        "#ff65a3",
+        "#7afcff",
+        "#feff9c",
+        "#fff740",
+    ]),
+    defineTheme("enchanted-dusk-velvet", "Enchanted Dusk Velvet", [
+        "#4a382c",
+        "#b89375",
+        "#94a09f",
+        "#6c8592",
+        "#d98a4e",
+    ]),
+    defineTheme("favourite-jewels", "Favourite Jewels", [
+        "#9b2e3e",
+        "#ffae42",
+        "#00674f",
+        "#4c2673",
+        "#082567",
+    ]),
 ];
 
 export const DEFAULT_THEME_ID = "sticky-notes";
@@ -102,7 +137,9 @@ export const THEME_STORAGE_KEY = "sticker-theme";
 export const STICKER_COLOR_COUNT = 4;
 
 export function isValidColorIndex(value: unknown): value is number {
-    return Number.isInteger(value) && (value as number) >= 0 && (value as number) < STICKER_COLOR_COUNT;
+    return (
+        Number.isInteger(value) && (value as number) >= 0 && (value as number) < STICKER_COLOR_COUNT
+    );
 }
 
 /** A random sticker color index, never equal to `exclude` (the previous sticker's). */
